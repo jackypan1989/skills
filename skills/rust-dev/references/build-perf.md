@@ -17,7 +17,7 @@ cargo tree -d                                # dependencies compiled in two vers
 
 | Action | Effect | How |
 |---|---|---|
-| Line-tables-only debuginfo in dev | target/debug ~30–50% smaller, and faster builds | `[profile.dev] debug = "line-tables-only"` |
+| Line-tables-only debuginfo in dev | target/debug ~30–50% smaller, and faster builds | `[profile.dev] debug = "line-tables-only"`. Backtraces keep file and line, but lldb/gdb lose local variables, so skip this if you step through code in a debugger |
 | No debuginfo for dependencies | Dependency debuginfo is usually the biggest disk hog | `[profile.dev.package."*"] debug = false` |
 | Sweep stale artifacts | Can free several GB | Install once with `cargo install cargo-sweep`, then `cargo sweep --time 14` (not used in 14 days), `cargo sweep --installed` (from uninstalled toolchains) |
 | Remove unused toolchains | 0.5–1.6 GB each | `rustup toolchain list`, then `rustup toolchain uninstall <ver>`. Check that no project's `rust-toolchain.toml` pins it first |
@@ -30,9 +30,9 @@ cargo tree -d                                # dependencies compiled in two vers
 |---|---|
 | Use `cargo check` while iterating | Skips codegen and linking |
 | Keep release pipelines out of the dev loop | If a dev server's build hook runs `--release` (e.g. `wrangler dev` → build script), add a dev build script without `--release` and point a dev env at it |
-| Cap parallel jobs so the machine stays responsive | Set `[build] jobs = <cores - 2>` in `~/.cargo/config.toml`. Get the core count from `sysctl -n hw.ncpu` (macOS) or `nproc` (Linux). Or use `nice -n 10 cargo ...` |
+| Cap parallel jobs so the machine stays responsive | Set `[build] jobs = -2` in `~/.cargo/config.toml` (negative means "all cores minus N", Cargo 1.68+), or use `nice -n 10 cargo ...` |
 | macOS: add terminals to **Developer Tools** | System Settings → Privacy & Security → Developer Tools → add Terminal/iTerm/VS Code/Ghostty. This stops XProtect from scanning every new binary, including build scripts. Only do it for tools you trust |
-| macOS: keep Spotlight and Time Machine out of `target/` | `tmutil addexclusion target`. Add `target/` under System Settings → Spotlight → Privacy |
+| macOS: keep Spotlight out of `target/` | Add `target/` under System Settings → Spotlight → Privacy. Cargo already excludes newly created `target/` dirs from Time Machine; run `tmutil addexclusion target` only for old ones |
 | macOS linker | ld-prime (Xcode 15+) is already fast, so mold/lld aren't needed |
 | Linux linker | x86_64 Linux uses lld by default since Rust 1.90. On other targets or older toolchains, try `mold` (`-C link-arg=-fuse-ld=mold`); it's optional |
 | Optimize deps in dev (optional) | `[profile.dev.package."*"] opt-level = 1` makes dev binaries faster but the first build slower. Only use it if dev runtime is too slow |
@@ -56,4 +56,4 @@ debug = "line-tables-only"
 debug = false
 ```
 
-Custom profiles with `inherits = "dev"` (e.g. Dioxus's `wasm-dev` / `server-dev`) pick this up automatically.
+`[profile.*]` is only honored in the workspace root `Cargo.toml`; in a member crate it is silently ignored. Custom profiles with `inherits = "dev"` (e.g. Dioxus's `wasm-dev` / `server-dev`) pick this up automatically.

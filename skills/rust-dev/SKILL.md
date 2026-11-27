@@ -12,8 +12,8 @@ allowed-tools: Bash(cargo:*) Bash(rustc:*) Bash(rustup:*) Bash(du:*) Bash(pgrep:
 # Rust Dev (resource-frugal)
 
 A merge of the top-ranked Rust skills, plus a strict disk/CPU budget:
-- **rust-engineer** from `Jeffallan/claude-skills` (~12.5k★, the most-used Rust skill): core workflow and MUST / MUST NOT
-- `actionbook/rust-skills` (~1.6k★): ask "why" before fixing, performance priorities
+- **rust-engineer** from [`Jeffallan/claude-skills`](https://github.com/Jeffallan/claude-skills): core workflow and MUST / MUST NOT
+- [`actionbook/rust-skills`](https://github.com/actionbook/rust-skills): ask "why" before fixing, performance priorities
 - **rust-best-practices** from [`apollographql/skills`](https://github.com/apollographql/skills/tree/main/skills/rust-best-practices): detailed rules. Read its chapters if that skill is installed, or open the link
 
 **Section 0 overrides everything else.**
@@ -22,7 +22,7 @@ A merge of the top-ranked Rust skills, plus a strict disk/CPU budget:
 
 ## 0. Resource budget (follow before every cargo invocation)
 
-Rust builds fill disks fast: a single mid-sized workspace's `target/` easily passes 3 GB, and every toolchain in `~/.rustup` costs 0.5–1.6 GB. Find the core count once if you need it: `sysctl -n hw.ncpu` (macOS) or `nproc` (Linux).
+Rust builds fill disks fast: a single mid-sized workspace's `target/` easily passes 3 GB, and every toolchain in `~/.rustup` costs 0.5–1.6 GB. Find the core count if you need it: `sysctl -n hw.ncpu` (macOS) or `nproc` (Linux).
 
 ### First, learn the project (once per session, cheap)
 - Read the root `Cargo.toml`: workspace members, `[profile.*]` settings, and each crate's target (host or `wasm32-unknown-unknown`)
