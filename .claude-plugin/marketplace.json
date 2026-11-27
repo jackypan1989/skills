@@ -1,0 +1,21 @@
+{
+  "name": "jackypan1989-skills",
+  "owner": {
+    "name": "jackypan1989"
+  },
+  "metadata": {
+    "description": "Project-agnostic agent skills by jackypan1989",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "rust-dev",
+      "description": "Rust workflow with a strict disk/CPU budget: cargo check over build, scoped crates, no casual release builds, plus build-performance and disk-usage tuning.",
+      "source": "./",
+      "strict": false,
+      "skills": ["./skills/rust-dev"],
+      "license": "MIT",
+      "keywords": ["rust", "cargo", "build-performance", "compile-time"]
+    }
+  ]
+}
