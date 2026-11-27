@@ -6,7 +6,7 @@ description: >
   error-handling, or async issues; editing Cargo.toml or profiles; or when builds are slow, target/ is
   huge, disk or CPU is maxed out, rust-analyzer is sluggish, or cargo prints "Blocking waiting for file lock".
   Invoke for: Rust, Cargo, cargo check, clippy, compile time, build performance, disk usage, target dir, wasm.
-allowed-tools: Bash(cargo:*) Bash(rustc:*) Bash(rustup:*) Bash(du:*) Bash(pgrep:*) Read Write Edit Glob Grep
+allowed-tools: Bash(cargo:*) Bash(rustc:*) Bash(rustup:*) Bash(du:*) Bash(pgrep:*) Bash(sysctl:*) Bash(nproc:*) Read Write Edit Glob Grep
 ---
 
 # Rust Dev (resource-frugal)
@@ -16,7 +16,7 @@ A merge of the top-ranked Rust skills, plus a strict disk/CPU budget:
 - [`actionbook/rust-skills`](https://github.com/actionbook/rust-skills): ask "why" before fixing, performance priorities
 - **rust-best-practices** from [`apollographql/skills`](https://github.com/apollographql/skills/tree/main/skills/rust-best-practices): detailed rules. Read its chapters if that skill is installed, or open the link
 
-**Section 0 overrides everything else.**
+**Precedence:** project instructions (CLAUDE.md, AGENTS.md, project scripts and docs) override this skill. If a project requires workspace-wide clippy, its own target-dir or worktree policy, a cleanup script, or background builds, follow the project. Within this skill, Section 0 overrides the other sections.
 
 ---
 
@@ -36,15 +36,20 @@ Rust builds fill disks fast: a single mid-sized workspace's `target/` easily pas
 | **Use `cargo check`, not `cargo build`**, unless an artifact is actually needed | Skipping codegen and linking cuts CPU and disk use to roughly ⅓–½ |
 | **Always scope to one crate**: `cargo check -p <crate>` | Only use `--workspace` when the change really crosses crates |
 | Pass `--target` for non-host crates (e.g. `--target wasm32-unknown-unknown`) | This reuses the cache the real build tool uses, instead of building a second host copy |
-| **No `--release`**, no release bundling (e.g. `dx bundle --release`, `worker-build --release`, `npm run build`), unless the user asks | Release profiles with `lto = true` + `codegen-units = 1` are the most expensive builds there are |
-| **No full `cargo clean`** unless the user asks | Rebuilding the whole dependency tree from scratch is expensive. For stale artifacts, use `cargo sweep` (see references). If one crate's build state is corrupt (stale `OUT_DIR`, a broken incremental cache, an ICE after a toolchain change), use `cargo clean -p <crate>` |
+| **No `--release`**, no release bundling (e.g. `dx bundle --release`, `worker-build --release`, `npm run build`), unless the user or project instructions ask for it | Release profiles with `lto = true` + `codegen-units = 1` are the most expensive builds there are |
+| **No full `cargo clean`** unless the user or project instructions ask for it | Rebuilding the whole dependency tree from scratch is expensive. For stale artifacts, use `cargo sweep` (see references). If one crate's build state is corrupt (stale `OUT_DIR`, a broken incremental cache, an ICE after a toolchain change), use `cargo clean -p <crate>` |
 | **One cargo process at a time.** Don't run cargo in parallel or in the background | Concurrent runs fight over the `target/` lock and waste CPU |
-| Before building, check whether a watcher is already compiling | `pgrep -fl "dx serve\|cargo watch\|bacon\|trunk serve\|rust-analyzer"`. If one is running, let it do the work |
+| Before building, check whether a watcher is already compiling (command below) | If one is running, let it do the work |
 | **Never set a fresh `CARGO_TARGET_DIR`.** Don't start a cold `target/` in a git worktree | Each extra target dir costs 2–3 GB plus a full rebuild |
 | Narrow tests: `cargo test -p <crate> <filter>` | Run the full suite only once, at the end |
 | Run clippy once, when finishing: `cargo clippy -p <crate> --all-targets -- -D warnings` | Not after every edit |
-| Keep output short: `--message-format short` or `2>&1 \| tail -40` | Saves context and avoids re-running just to read errors |
+| Keep output short: `--message-format short`, or pipe through `tail -40` (see below) | Saves context and avoids re-running just to read errors |
 | **Before adding a dependency**, ask: is `default-features = false` enough? Can std do it? | Every dependency adds compile time and disk, and bloats wasm output |
+
+Watcher check (macOS and Linux):
+```bash
+pgrep -fl 'dx serve|cargo watch|bacon|trunk serve|rust-analyzer'
+```
 
 Minimal-cost verification loop:
 ```bash

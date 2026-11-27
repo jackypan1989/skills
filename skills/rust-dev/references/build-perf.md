@@ -56,4 +56,4 @@ debug = "line-tables-only"
 debug = false
 ```
 
-`[profile.*]` is only honored in the workspace root `Cargo.toml`; in a member crate it is silently ignored. Custom profiles with `inherits = "dev"` (e.g. Dioxus's `wasm-dev` / `server-dev`) pick this up automatically.
+`[profile.*]` is only honored in the workspace root `Cargo.toml`; in a member crate it is ignored (cargo prints a "profiles for the non root package will be ignored" warning). Custom profiles with `inherits = "dev"` (e.g. Dioxus's `wasm-dev` / `server-dev`) pick this up automatically.
