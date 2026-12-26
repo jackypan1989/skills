@@ -6,7 +6,7 @@ Project-agnostic agent skills. They work with Claude Code, Cursor, Codex, and an
 
 | Skill | What it does |
 |---|---|
-| [`rust-dev`](skills/rust-dev/SKILL.md) | A Rust workflow with a strict disk/CPU budget. It uses `cargo check` over `build`, scopes commands to one crate, avoids casual release builds and full `cargo clean`, and runs one cargo process at a time. It also covers ownership-first design and clippy hygiene. [`references/build-perf.md`](skills/rust-dev/references/build-perf.md) covers debuginfo profiles, `cargo sweep`, job limits, linkers, macOS XProtect/Spotlight, and rust-analyzer tuning. |
+| [`rust-dev`](skills/rust-dev/SKILL.md) | A Rust workflow with a strict disk/CPU budget. It uses `cargo check` over `build`, scopes commands to one crate, avoids casual release builds and full `cargo clean`, and runs one cargo process at a time. It also covers ownership-first design and clippy hygiene. [`references/build-perf.md`](skills/rust-dev/references/build-perf.md) covers debuginfo profiles, sweeping stale artifacts (including Cargo 1.100's new layout), worktrees, job limits, linkers, macOS XProtect/Spotlight, and rust-analyzer tuning. |
 
 ## Install
 
@@ -39,6 +39,7 @@ Copy `skills/<name>/` into `~/.claude/skills/` (personal) or `.claude/skills/` (
 ```
 skills/<name>/SKILL.md          # the skill itself (YAML frontmatter + instructions)
 skills/<name>/references/*.md   # extra detail, loaded on demand
+skills/<name>/scripts/*         # helper scripts the skill runs
 .claude-plugin/marketplace.json # Claude Code plugin manifest
 ```
 
