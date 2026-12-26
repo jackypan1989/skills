@@ -25,6 +25,15 @@
       "skills": ["./skills/rust-guardrails"],
       "license": "MIT",
       "keywords": ["rust", "clippy", "lint", "guardrails", "ci"]
+    },
+    {
+      "name": "agent-cli",
+      "description": "Design and audit command-line tools that AI agents run unattended, with a probe that runs the real binary without a terminal.",
+      "source": "./",
+      "strict": false,
+      "skills": ["./skills/agent-cli"],
+      "license": "MIT",
+      "keywords": ["cli", "agents", "headless", "json-output", "dry-run"]
     }
   ]
 }
