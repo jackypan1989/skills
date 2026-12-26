@@ -34,6 +34,15 @@
       "skills": ["./skills/agent-cli"],
       "license": "MIT",
       "keywords": ["cli", "agents", "headless", "json-output", "dry-run"]
+    },
+    {
+      "name": "skill-eval",
+      "description": "Measure whether a skill helps by running the same tasks with the full skill, a trimmed copy, and no skill, then cut what doesn't earn its tokens.",
+      "source": "./",
+      "strict": false,
+      "skills": ["./skills/skill-eval"],
+      "license": "MIT",
+      "keywords": ["skills", "evaluation", "ablation", "prompt-pruning"]
     }
   ]
 }

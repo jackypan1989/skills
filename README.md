@@ -9,6 +9,7 @@ Project-agnostic agent skills. They work with Claude Code, Cursor, Codex, and an
 | [`rust-dev`](skills/rust-dev/SKILL.md) | A Rust workflow with a strict disk/CPU budget. It uses `cargo check` over `build`, scopes commands to one crate, avoids casual release builds and full `cargo clean`, and runs one cargo process at a time. It also covers ownership-first design and clippy hygiene. [`references/build-perf.md`](skills/rust-dev/references/build-perf.md) covers debuginfo profiles, sweeping stale artifacts (including Cargo 1.100's new layout), worktrees, job limits, linkers, macOS XProtect/Spotlight, and rust-analyzer tuning. |
 | [`rust-guardrails`](skills/rust-guardrails/SKILL.md) | Turns the mistakes agents keep repeating in a Rust project into types, clippy rules, or CI checks. It mines git history and review comments for repeats, picks the strongest guard that works, and uses [`prove-guard.sh`](skills/rust-guardrails/scripts/prove-guard.sh) to put a past mistake back and confirm the guard fails. |
 | [`agent-cli`](skills/agent-cli/SKILL.md) | Designs and audits command-line tools that agents run unattended: no prompts, JSON output, clear exit codes, errors that say what to do next, `--dry-run`, and safe retries. Audits run the real binary with [`probe-cli.py`](skills/agent-cli/scripts/probe-cli.py), which gives it no terminal and an empty stdin and reports hangs, prompts, stray colors, and errors that exit 0. |
+| [`skill-eval`](skills/skill-eval/SKILL.md) | Finds out whether a skill helps, then cuts what doesn't. It runs the same tasks with the full skill, a trimmed copy, and no skill, checks the results against a rule fixed beforehand, and blinds the outputs for a judge. [`scripts/skill_eval.py`](skills/skill-eval/scripts/skill_eval.py) builds the workspaces, runs them with a cost ceiling, and prints the comparison. |
 
 ## Install
 
@@ -65,6 +66,8 @@ To add a skill, create `skills/<name>/SKILL.md` and add an entry to `plugins` in
 - [The Complete Guide to pstack, part 1](https://www.techtwitter.com/articles/the-complete-guide-to-pstack-pt-1-2094457600259842065) by Lauren Tan: subcommands, `--dry-run`, and errors that tell the agent what to do instead
 - [cursor/plugins: `cli-for-agents`](https://github.com/cursor/plugins/tree/main/cli-for-agent) (MIT): design checklist
 - [Rewrite Your CLI for AI Agents](https://justin.poehnelt.com/posts/rewrite-your-cli-for-ai-agents/) by Justin Poehnelt: input validation and output limits
+
+`skill-eval` draws on [Lauren Tan's pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT): the [`no-prose`](https://github.com/cursor/plugins/blob/main/pstack/skills/no-prose/SKILL.md) skill and its eval playbook
 
 ## License
 
