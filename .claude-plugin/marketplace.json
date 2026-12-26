@@ -16,6 +16,15 @@
       "skills": ["./skills/rust-dev"],
       "license": "MIT",
       "keywords": ["rust", "cargo", "build-performance", "compile-time"]
+    },
+    {
+      "name": "rust-guardrails",
+      "description": "Turn the mistakes agents keep repeating in a Rust project into types, clippy rules, or CI checks, and prove each one catches a real past mistake.",
+      "source": "./",
+      "strict": false,
+      "skills": ["./skills/rust-guardrails"],
+      "license": "MIT",
+      "keywords": ["rust", "clippy", "lint", "guardrails", "ci"]
     }
   ]
 }
