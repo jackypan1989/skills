@@ -51,7 +51,12 @@ skills/<name>/scripts/*         # helper scripts the skill runs
 .claude-plugin/marketplace.json # Claude Code plugin manifest
 ```
 
-To add a skill, create `skills/<name>/SKILL.md` and add an entry to `plugins` in `.claude-plugin/marketplace.json`.
+To add a skill:
+
+1. Create `skills/<name>/SKILL.md`.
+2. Add an entry to `plugins` in `.claude-plugin/marketplace.json`.
+3. Add a table row and a `/plugin install` line to this README.
+4. Run `python3 scripts/check_skills.py` (needs PyYAML). CI runs the same check on every pull request.
 
 ## Credits
 
