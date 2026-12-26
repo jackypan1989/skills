@@ -37,10 +37,11 @@ Rust builds fill disks fast: a single mid-sized workspace's `target/` easily pas
 | **Always scope to one crate**: `cargo check -p <crate>` | Only use `--workspace` when the change really crosses crates |
 | Pass `--target` for non-host crates (e.g. `--target wasm32-unknown-unknown`) | This reuses the cache the real build tool uses, instead of building a second host copy |
 | **No `--release`**, no release bundling (e.g. `dx bundle --release`, `worker-build --release`, `npm run build`), unless the user or project instructions ask for it | Release profiles with `lto = true` + `codegen-units = 1` are the most expensive builds there are |
-| **No full `cargo clean`** unless the user or project instructions ask for it | Rebuilding the whole dependency tree from scratch is expensive. For stale artifacts, use `cargo sweep` (see references). If one crate's build state is corrupt (stale `OUT_DIR`, a broken incremental cache, an ICE after a toolchain change), use `cargo clean -p <crate>` |
+| **No full `cargo clean`** unless the user or project instructions ask for it | Rebuilding the whole dependency tree from scratch is expensive. For stale artifacts, sweep instead ([references/build-perf.md](references/build-perf.md), section A; `cargo sweep` alone does nothing on Cargo 1.100+). If one crate's build state is corrupt (stale `OUT_DIR`, a broken incremental cache, an ICE after a toolchain change), use `cargo clean -p <crate>` |
 | **One cargo process at a time.** Don't run cargo in parallel or in the background | Concurrent runs fight over the `target/` lock and waste CPU |
-| Before building, check whether a watcher is already compiling (command below) | If one is running, let it do the work |
-| **Never set a fresh `CARGO_TARGET_DIR`.** Don't start a cold `target/` in a git worktree | Each extra target dir costs 2–3 GB plus a full rebuild |
+| Before building, check whether a watcher is already compiling (command below) | If one is running, don't start a competing build. Read its output if you can; otherwise run only the scoped `cargo check` |
+| **Never set a fresh `CARGO_TARGET_DIR`.** Avoid building in a second git worktree; if you must, let it have its own `target/` | Each extra target dir costs 2–3 GB plus a full rebuild |
+| **Never share one `CARGO_TARGET_DIR` or `build.build-dir` between worktrees of the same repo** | Cargo can treat the other worktree's build as fresh, so `cargo check` passes on code that doesn't compile |
 | Narrow tests: `cargo test -p <crate> <filter>` | Run the full suite only once, at the end |
 | Run clippy once, when finishing: `cargo clippy -p <crate> --all-targets -- -D warnings` | Not after every edit |
 | Keep output short: `--message-format short`, or pipe through `tail -40` (see below) | Saves context and avoids re-running just to read errors |
@@ -48,8 +49,9 @@ Rust builds fill disks fast: a single mid-sized workspace's `target/` easily pas
 
 Watcher check (macOS and Linux):
 ```bash
-pgrep -fl 'dx serve|cargo watch|bacon|trunk serve|rust-analyzer'
+pgrep -fl '[d]x serve|[c]argo[ -]watch|[b]acon|[t]runk serve'
 ```
+Keep the brackets: without them the pattern matches the shell that runs this command, so it always reports a watcher. rust-analyzer is left out on purpose: it runs whenever an editor is open, and you can't read its results.
 
 Minimal-cost verification loop:
 ```bash
