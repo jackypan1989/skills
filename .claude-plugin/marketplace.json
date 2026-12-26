@@ -43,6 +43,15 @@
       "skills": ["./skills/skill-eval"],
       "license": "MIT",
       "keywords": ["skills", "evaluation", "ablation", "prompt-pruning"]
+    },
+    {
+      "name": "rust-verify",
+      "description": "Verify Rust unsafe code, concurrency, and parsers with proptest, Miri, loom, or Kani, chosen by the question, and prove each check can fail.",
+      "source": "./",
+      "strict": false,
+      "skills": ["./skills/rust-verify"],
+      "license": "MIT",
+      "keywords": ["rust", "unsafe", "miri", "loom", "kani", "proptest"]
     }
   ]
 }
