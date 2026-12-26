@@ -7,6 +7,7 @@ Project-agnostic agent skills. They work with Claude Code, Cursor, Codex, and an
 | Skill | What it does |
 |---|---|
 | [`rust-dev`](skills/rust-dev/SKILL.md) | A Rust workflow with a strict disk/CPU budget. It uses `cargo check` over `build`, scopes commands to one crate, avoids casual release builds and full `cargo clean`, and runs one cargo process at a time. It also covers ownership-first design and clippy hygiene. [`references/build-perf.md`](skills/rust-dev/references/build-perf.md) covers debuginfo profiles, sweeping stale artifacts (including Cargo 1.100's new layout), worktrees, job limits, linkers, macOS XProtect/Spotlight, and rust-analyzer tuning. |
+| [`agent-cli`](skills/agent-cli/SKILL.md) | Designs and audits command-line tools that agents run unattended: no prompts, JSON output, clear exit codes, errors that say what to do next, `--dry-run`, and safe retries. Audits run the real binary with [`probe-cli.py`](skills/agent-cli/scripts/probe-cli.py), which gives it no terminal and an empty stdin and reports hangs, prompts, stray colors, and errors that exit 0. |
 
 ## Install
 
@@ -28,6 +29,7 @@ npx skills update
 ```
 /plugin marketplace add jackypan1989/skills
 /plugin install rust-dev@jackypan1989-skills
+/plugin install agent-cli@jackypan1989-skills
 ```
 
 ### Manually
@@ -53,6 +55,13 @@ To add a skill, create `skills/<name>/SKILL.md` and add an entry to `plugins` in
 - [actionbook/rust-skills](https://github.com/actionbook/rust-skills): the "ask why before fixing" approach and performance priorities
 - [apollographql/skills: `rust-best-practices`](https://github.com/apollographql/skills/tree/main/skills/rust-best-practices) (MIT): linked for detailed rules
 - [Cargo Book: Optimizing Build Performance](https://doc.rust-lang.org/cargo/guide/build-performance.html) and the [Rust Performance Book](https://nnethercote.github.io/perf-book/compile-times.html)
+
+`agent-cli` draws on:
+
+- [awesome-headless-agents](https://github.com/jackypan1989/awesome-headless-agents): the headless test
+- [The Complete Guide to pstack, part 1](https://www.techtwitter.com/articles/the-complete-guide-to-pstack-pt-1-2094457600259842065) by Lauren Tan: subcommands, `--dry-run`, and errors that tell the agent what to do instead
+- [cursor/plugins: `cli-for-agents`](https://github.com/cursor/plugins/tree/main/cli-for-agent) (MIT): design checklist
+- [Rewrite Your CLI for AI Agents](https://justin.poehnelt.com/posts/rewrite-your-cli-for-ai-agents/) by Justin Poehnelt: input validation and output limits
 
 ## License
 
