@@ -32,7 +32,10 @@ npx skills update
 ```
 /plugin marketplace add jackypan1989/skills
 /plugin install rust-dev@jackypan1989-skills
+/plugin install rust-guardrails@jackypan1989-skills
 /plugin install agent-cli@jackypan1989-skills
+/plugin install skill-eval@jackypan1989-skills
+/plugin install rust-verify@jackypan1989-skills
 ```
 
 ### Manually

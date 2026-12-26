@@ -6,7 +6,7 @@ description: >
   beforehand. Use when asked to evaluate, benchmark, ablate, trim, slim down, or prune an existing
   skill or SKILL.md, or when someone asks "does this skill actually help?" or "which parts of
   this skill matter?". Not for writing a new skill from scratch.
-allowed-tools: Bash(python3:*) Bash(git:*) Read Write Edit Glob Grep
+allowed-tools: Bash(git:*) Read Write Edit Glob Grep
 ---
 
 # Skill Eval (cut what doesn't help)
@@ -69,13 +69,13 @@ Test on the model people use the skill with. A result from one model doesn't car
 
 ## 3. Run it
 
-`scripts/skill_eval.py` is in this skill's directory:
+`<skill-dir>` is the folder holding this file:
 
 ```bash
-python3 scripts/skill_eval.py prep config.json out   # builds the workspaces, prints run count and cost ceiling
-python3 scripts/skill_eval.py run out --jobs 2       # spends tokens
-python3 scripts/skill_eval.py grade out
-python3 scripts/skill_eval.py report out
+python3 <skill-dir>/scripts/skill_eval.py prep config.json out   # builds the workspaces, prints run count and cost ceiling
+python3 <skill-dir>/scripts/skill_eval.py run out --jobs 2       # spends tokens
+python3 <skill-dir>/scripts/skill_eval.py grade out
+python3 <skill-dir>/scripts/skill_eval.py report out
 ```
 
 - **Tell the user the run count and cost ceiling that `prep` prints, and get a yes before `run`**, unless they already set a budget.

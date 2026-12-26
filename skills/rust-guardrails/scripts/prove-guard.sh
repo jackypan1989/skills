@@ -12,8 +12,9 @@
 # Exit: 0 proven, 1 not proven, 2 could not run the proof.
 set -uo pipefail
 
-usage() { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
-[[ $# -ge 4 && $3 == -- && -n $2 ]] || usage
+usage() { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; }
+case "${1-}" in -h|--help) usage; exit 0 ;; esac
+[[ $# -ge 4 && $3 == -- && -n $2 ]] || { usage >&2; exit 2; }
 mistake=$1 expected=$2; shift 3
 
 patch=$(mktemp) out=$(mktemp) applied=0
