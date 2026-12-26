@@ -44,7 +44,7 @@ Rust builds fill disks fast: a single mid-sized workspace's `target/` easily pas
 | **Never share one `CARGO_TARGET_DIR` or `build.build-dir` between worktrees of the same repo** | Cargo can treat the other worktree's build as fresh, so `cargo check` passes on code that doesn't compile |
 | Narrow tests: `cargo test -p <crate> <filter>` | Run the full suite only once, at the end |
 | Run clippy once, when finishing: `cargo clippy -p <crate> --all-targets -- -D warnings` | Not after every edit |
-| Keep output short: `--message-format short`, or pipe through `tail -40` (see below) | Saves context and avoids re-running just to read errors |
+| Keep output short: `--message-format short` for `check`, or pipe through `tail -40`. Leave clippy on its default format | Saves context and avoids re-running just to read errors. The short format can drop the `reason` of a project's banned functions, which says what to use instead |
 | **Before adding a dependency**, ask: is `default-features = false` enough? Can std do it? | Every dependency adds compile time and disk, and bloats wasm output |
 
 Watcher check (macOS and Linux):
@@ -93,10 +93,12 @@ Performance priority: **algorithm (10–1000×) > data structure (2–10×) > al
 - `unwrap()` in production code (tests are fine; otherwise use `expect("reason")`)
 - `.clone()` just to silence the borrow checker
 - Blocking calls inside async code
-- Ignoring clippy. Every `#[allow]` needs a stated reason.
+- Ignoring clippy. To make an exception, use `#[expect(<lint>, reason = "...")]`, not `#[allow]`.
 - Pulling in a heavy dependency for a small feature, especially for wasm targets
 
 ## 4. More
 
+- `unsafe`, atomics, hand-written synchronization, or parsers of untrusted input → the `rust-verify` skill, if installed
+- The same mistake keeps coming back → the `rust-guardrails` skill, if installed
 - Slow builds, full disk, profile tuning, rust-analyzer settings → [references/build-perf.md](references/build-perf.md)
 - Detailed rules (clippy config, error hierarchies, dispatch choices) → [apollographql rust-best-practices](https://github.com/apollographql/skills/tree/main/skills/rust-best-practices)
