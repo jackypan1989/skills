@@ -7,6 +7,7 @@ Project-agnostic agent skills. They work with Claude Code, Cursor, Codex, and an
 | Skill | What it does |
 |---|---|
 | [`rust-dev`](skills/rust-dev/SKILL.md) | A Rust workflow with a strict disk/CPU budget. It uses `cargo check` over `build`, scopes commands to one crate, avoids casual release builds and full `cargo clean`, and runs one cargo process at a time. It also covers ownership-first design and clippy hygiene. [`references/build-perf.md`](skills/rust-dev/references/build-perf.md) covers debuginfo profiles, sweeping stale artifacts (including Cargo 1.100's new layout), worktrees, job limits, linkers, macOS XProtect/Spotlight, and rust-analyzer tuning. |
+| [`rust-guardrails`](skills/rust-guardrails/SKILL.md) | Turns the mistakes agents keep repeating in a Rust project into types, clippy rules, or CI checks. It mines git history and review comments for repeats, picks the strongest guard that works, and uses [`prove-guard.sh`](skills/rust-guardrails/scripts/prove-guard.sh) to put a past mistake back and confirm the guard fails. |
 | [`agent-cli`](skills/agent-cli/SKILL.md) | Designs and audits command-line tools that agents run unattended: no prompts, JSON output, clear exit codes, errors that say what to do next, `--dry-run`, and safe retries. Audits run the real binary with [`probe-cli.py`](skills/agent-cli/scripts/probe-cli.py), which gives it no terminal and an empty stdin and reports hangs, prompts, stray colors, and errors that exit 0. |
 | [`skill-eval`](skills/skill-eval/SKILL.md) | Finds out whether a skill helps, then cuts what doesn't. It runs the same tasks with the full skill, a trimmed copy, and no skill, checks the results against a rule fixed beforehand, and blinds the outputs for a judge. [`scripts/skill_eval.py`](skills/skill-eval/scripts/skill_eval.py) builds the workspaces, runs them with a cost ceiling, and prints the comparison. |
 
@@ -56,6 +57,8 @@ To add a skill, create `skills/<name>/SKILL.md` and add an entry to `plugins` in
 - [actionbook/rust-skills](https://github.com/actionbook/rust-skills): the "ask why before fixing" approach and performance priorities
 - [apollographql/skills: `rust-best-practices`](https://github.com/apollographql/skills/tree/main/skills/rust-best-practices) (MIT): linked for detailed rules
 - [Cargo Book: Optimizing Build Performance](https://doc.rust-lang.org/cargo/guide/build-performance.html) and the [Rust Performance Book](https://nnethercote.github.io/perf-book/compile-times.html)
+
+`rust-guardrails` adapts the approach of [`correct`](https://github.com/cursor/plugins/blob/main/pstack/skills/correct/SKILL.md) from Lauren Tan's pstack (MIT) to Rust.
 
 `agent-cli` draws on:
 
