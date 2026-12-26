@@ -1,0 +1,37 @@
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * 1" # Mondays: external links only
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  skills:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install --quiet --break-system-packages pyyaml
+      - run: python3 scripts/check_skills.py
+      - run: shellcheck skills/*/scripts/*.sh
+
+  # Other sites go down for reasons a pull request can't fix, so this never runs on one.
+  external-links:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install --quiet --break-system-packages pyyaml
+      - run: python3 scripts/check_skills.py --external
