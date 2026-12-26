@@ -9,6 +9,7 @@ Project-agnostic agent skills. They work with Claude Code, Cursor, Codex, and an
 | [`rust-dev`](skills/rust-dev/SKILL.md) | A Rust workflow with a strict disk/CPU budget. It uses `cargo check` over `build`, scopes commands to one crate, avoids casual release builds and full `cargo clean`, and runs one cargo process at a time. It also covers ownership-first design and clippy hygiene. [`references/build-perf.md`](skills/rust-dev/references/build-perf.md) covers debuginfo profiles, sweeping stale artifacts (including Cargo 1.100's new layout), worktrees, job limits, linkers, macOS XProtect/Spotlight, and rust-analyzer tuning. |
 | [`rust-guardrails`](skills/rust-guardrails/SKILL.md) | Turns the mistakes agents keep repeating in a Rust project into types, clippy rules, or CI checks. It mines git history and review comments for repeats, picks the strongest guard that works, and uses [`prove-guard.sh`](skills/rust-guardrails/scripts/prove-guard.sh) to put a past mistake back and confirm the guard fails. |
 | [`agent-cli`](skills/agent-cli/SKILL.md) | Designs and audits command-line tools that agents run unattended: no prompts, JSON output, clear exit codes, errors that say what to do next, `--dry-run`, and safe retries. Audits run the real binary with [`probe-cli.py`](skills/agent-cli/scripts/probe-cli.py), which gives it no terminal and an empty stdin and reports hangs, prompts, stray colors, and errors that exit 0. |
+| [`rust-verify`](skills/rust-verify/SKILL.md) | Checks unsafe code, concurrency, and parsers where ordinary tests miss the bug. It picks proptest, Miri, loom, or Kani from the question, says what each one can't see, and breaks the real code once to prove the check can fail. [`references/recipes.md`](skills/rust-verify/references/recipes.md) has setup, templates, and the cases where each tool passes without checking anything. |
 
 ## Install
 
@@ -65,6 +66,8 @@ To add a skill, create `skills/<name>/SKILL.md` and add an entry to `plugins` in
 - [The Complete Guide to pstack, part 1](https://www.techtwitter.com/articles/the-complete-guide-to-pstack-pt-1-2094457600259842065) by Lauren Tan: subcommands, `--dry-run`, and errors that tell the agent what to do instead
 - [cursor/plugins: `cli-for-agents`](https://github.com/cursor/plugins/tree/main/cli-for-agent) (MIT): design checklist
 - [Rewrite Your CLI for AI Agents](https://justin.poehnelt.com/posts/rewrite-your-cli-for-ai-agents/) by Justin Poehnelt: input validation and output limits
+
+`rust-verify` adapts the approach of [`create-formal-verification-skill`](https://github.com/cursor/plugins/blob/main/pstack/skills/create-formal-verification-skill/SKILL.md) from Lauren Tan's pstack (MIT) to Rust. The tool limits come from the [Miri](https://github.com/rust-lang/miri), [loom](https://docs.rs/loom), [Kani](https://model-checking.github.io/kani/), and [proptest](https://proptest-rs.github.io/proptest/) docs.
 
 ## License
 
