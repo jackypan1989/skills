@@ -220,11 +220,15 @@ def grade(args):
         result = subprocess.run([task["check"]], cwd=workspace, env=env, capture_output=True,
                                 text=True, encoding="utf-8", errors="replace")
         (folder / "check.log").write_text(result.stdout + result.stderr, encoding="utf-8")
-        info["checks"] = {name: word == "PASS" for word, name in
-                          re.findall(r"^(PASS|FAIL) (.+?)\s*$", result.stdout, re.M)}
+        lines = re.findall(r"^(PASS|FAIL) (.+?)\s*$", result.stdout, re.M)
+        info["checks"] = {name: word == "PASS" for word, name in lines}
         if result.returncode or not info["checks"]:
             sys.exit(f"{run_id}: check script exited {result.returncode} with "
                      f"{len(info['checks'])} results; see {folder / 'check.log'}")
+        names = [name for _, name in lines]
+        if repeated := sorted({name for name in names if names.count(name) > 1}):
+            sys.exit(f"{run_id}: check names must be unique, but {', '.join(map(repr, repeated))} "
+                     f"repeats; see {folder / 'check.log'}")
         save(folder / "graded.json", info)
         packet = f"# Request\n\n{task['prompt']}\n\n# Diff\n\n{diff}\n\n# Reply\n\n{info['answer']}\n"
         (packets / f"{run_id}.md").write_text(
