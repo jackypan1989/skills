@@ -31,19 +31,24 @@ PROMPT = re.compile(
 )
 
 
+def reject_constant(value):
+    # Python accepts NaN and +/-Infinity by default, but JSON excludes them.
+    raise ValueError(f"invalid JSON constant: {value}")
+
+
 def parse_format(text):
     """Return 'empty', 'json', 'ndjson' or 'text'."""
     if not text.strip():
         return "empty"
     try:
-        json.loads(text)
+        json.loads(text, parse_constant=reject_constant)
         return "json"
     except ValueError:
         pass
     try:
         for line in text.splitlines():
             if line.strip():
-                json.loads(line)
+                json.loads(line, parse_constant=reject_constant)
         return "ndjson"
     except ValueError:
         return "text"
