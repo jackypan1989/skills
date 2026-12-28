@@ -39,7 +39,7 @@ Stop here if nothing is left to test.
 
 **Tasks.** Pick one to three real requests in which the text under test should change what the agent does. Word them the way a user would. Don't mention the skill, and keep words like "eval", "test case", or "benchmark" out of prompts, file names, and directories.
 
-**Checks.** For each task, write a script that prints `PASS name` or `FAIL name` lines and exits 0. It runs in the finished workspace with these variables:
+**Checks.** For each task, write a script that prints `PASS name` or `FAIL name` lines, each name once, and exits 0. It runs in the finished workspace with these variables:
 - `RUN_COMMANDS`: file with the Bash commands the agent ran, one per line. Use it for workflow rules such as "never `cargo clean`"
 - `RUN_DIFF`: file with the changes the agent made
 - `RUN_ANSWER`: file with its final message
